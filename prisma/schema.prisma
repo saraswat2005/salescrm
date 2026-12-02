@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  manager
+  rep
+}
+
+enum DealStage {
+  new
+  qualified
+  proposal
+  negotiation
+  won
+  lost
+}
+
+enum DealEventType {
+  created
+  stage_changed
+  owner_reassigned
+  note
+  reopened
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  role         Role     @default(rep)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  sessions          Session[]
+  ownedDeals        Deal[]             @relation("DealOwner")
+  collaborations    DealCollaborator[]
+  dealEvents        DealEvent[]
+  alertDismissals   AlertDismissal[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Company {
+  id         String    @id @default(cuid())
+  name       String
+  industry   String?
+  website    String?
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  deals Deal[]
+
+  @@map("companies")
+}
+
+model Deal {
+  id                String     @id @default(cuid())
+  title             String
+  companyId         String     @map("company_id")
+  ownerId           String     @map("owner_id")
+  stage             DealStage  @default(new)
+  stageBeforeClose  DealStage? @map("stage_before_close")
+  value             Decimal    @db.Decimal(14, 2)
+  expectedCloseDate DateTime?  @map("expected_close_date") @db.Date
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  company         Company            @relation(fields: [companyId], references: [id])
+  owner           User               @relation("DealOwner", fields: [ownerId], references: [id])
+  collaborators   DealCollaborator[]
+  events          DealEvent[]
+  alertDismissals AlertDismissal[]
+
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([stage])
+  @@map("deals")
+}
+
+model DealCollaborator {
+  dealId    String   @map("deal_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  deal Deal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([dealId, userId])
+  @@map("deal_collaborators")
+}
+
+model DealEvent {
+  id        String        @id @default(cuid())
+  dealId    String        @map("deal_id")
+  actorId   String        @map("actor_id")
+  eventType DealEventType @map("event_type")
+  fromStage DealStage?    @map("from_stage")
+  toStage   DealStage?    @map("to_stage")
+  reason    String?
+  metadata  Json?
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  deal  Deal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([dealId, createdAt])
+  @@map("deal_events")
+}
+
+model AlertDismissal {
+  id                 String   @id @default(cuid())
+  dealId             String   @map("deal_id")
+  userId             String   @map("user_id")
+  dismissedCloseDate DateTime @map("dismissed_close_date") @db.Date
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  deal Deal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([dealId, userId])
+  @@map("alert_dismissals")
+}

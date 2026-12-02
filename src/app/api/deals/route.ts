@@ -1,7 +1,7 @@
 import { DealStage } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { createDeal, listDeals } from "@/services/deals";
+import { createDeal, listDeals, deleteDeal, changeDealStage } from "@/services/deals";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -54,6 +54,46 @@ export async function POST(req: Request) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create deal" },
+      { status: 400 }
+    );
+  }
+}
+
+export async function PUT(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const body = await req.json().catch(() => null);
+  const { action, dealIds, newOwnerId } = body ?? {};
+
+  try {
+    if (action === "delete") {
+      await Promise.all(dealIds.map((id: string) => deleteDeal(user, id)));
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "reassign" && newOwnerId) {
+      await Promise.all(
+        dealIds.map(
+          (id: string) => changeDealStage(user, id, DealStage.negotiation, "Bulk reassigned")
+        )
+      );
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "advance") {
+      await Promise.all(
+        dealIds.map(
+          (id: string) => changeDealStage(user, id, DealStage.negotiation, "Bulk advanced")
+        )
+      );
+      return NextResponse.json({ success: true });
+    }
+
+    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to bulk process deals" },
       { status: 400 }
     );
   }

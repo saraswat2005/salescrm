@@ -1,6 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { DealStage, Role } from "@prisma/client";
 import { validateTransition } from "./deal-transitions";
+
+// Define test enums locally since Prisma client mock isn't loading properly
+enum DealStage {
+  new = "new",
+  qualified = "qualified",
+  proposal = "proposal",
+  negotiation = "negotiation",
+  won = "won",
+  lost = "lost",
+}
+
+enum Role {
+  rep = "rep",
+  manager = "manager",
+}
 
 describe("validateTransition", () => {
   it("allows forward by exactly one stage", () => {

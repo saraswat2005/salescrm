@@ -117,7 +117,7 @@ export function DealsClient({
   const deals = data?.deals ?? initialDeals;
   const total = data?.total ?? initialTotal;
 
-  async function runBulk(action: "reassign" | "advance") {
+  async function runBulk(action: "reassign" | "advance" | "delete") {
     if (selectedIds.length === 0) return;
     setBulkLoading(true);
     const res = await apiFetch<{ results: { id: string; ok: boolean; reason?: string }[] }>(
@@ -128,6 +128,7 @@ export function DealsClient({
           action,
           dealIds: selectedIds,
           ...(action === "reassign" ? { newOwnerId: bulkOwnerId } : {}),
+          ...(action === "delete" ? {} : {}),
         }),
       }
     );
@@ -200,69 +201,54 @@ export function DealsClient({
             className="flex-1 min-w-48"
           />
           <Select
+            options={companies.map((c) => ({ value: c.id, label: c.name }))}
             value={companyId}
             onChange={(e) => {
               setCompanyId(e.target.value);
               setPage(1);
             }}
+            placeholder="All companies"
           >
-            <option value="">All companies</option>
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
           </Select>
           <Select
+            options={Object.values(DealStage).map((s) => ({ value: s, label: s }))}
             value={stage}
             onChange={(e) => {
               setStage(e.target.value);
               setPage(1);
             }}
+            placeholder="All stages"
           >
-            <option value="">All stages</option>
-            {Object.values(DealStage).map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
           </Select>
           {isManager && (
             <Select
+              options={users.map((u) => ({ value: u.id, label: u.name }))}
               value={ownerId}
               onChange={(e) => {
                 setOwnerId(e.target.value);
                 setPage(1);
               }}
+              placeholder="All owners"
             >
-              <option value="">All owners</option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </Select>
+          </Select>
           )}
           <Select
+            options={[{ value: "updatedAt", label: "Updated" }, { value: "value", label: "Value" }, { value: "expectedCloseDate", label: "Close Date" }]}
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value);
               setPage(1);
             }}
           >
-            <option value="updatedAt">Updated</option>
-            <option value="value">Value</option>
-            <option value="expectedCloseDate">Close Date</option>
           </Select>
           <Select
+            options={[{ value: "desc", label: "Desc" }, { value: "asc", label: "Asc" }]}
             value={sortOrder}
             onChange={(e) => {
               setSortOrder(e.target.value);
               setPage(1);
             }}
           >
-            <option value="desc">Desc</option>
-            <option value="asc">Asc</option>
           </Select>
         </div>
       </Card>
@@ -273,12 +259,12 @@ export function DealsClient({
             {selectedIds.length} selected
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={bulkOwnerId} onChange={(e) => setBulkOwnerId(e.target.value)}>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
+            <Select
+              options={users.map((u) => ({ value: u.id, label: u.name }))}
+              value={bulkOwnerId}
+              onChange={(e) => setBulkOwnerId(e.target.value)}
+              placeholder="All owners"
+            >
             </Select>
             <Button variant="secondary" loading={bulkLoading} onClick={() => runBulk("reassign")}>
               Reassign to
@@ -286,7 +272,29 @@ export function DealsClient({
             <Button loading={bulkLoading} onClick={() => runBulk("advance")}>
               Advance stage
             </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                if (window.confirm(`Delete ${selectedIds.length} selected deals?`)) {
+                  runBulk("delete");
+                }
+              }}
+            >
+              Delete
+            </Button>
           </div>
+        </Card>
+      )}
+
+      {isManager && (
+        <Card className="p-3 flex flex-wrap items-center justify-between gap-3 bg-indigo-50/50 border-indigo-200">
+          <span className="text-xs font-medium text-indigo-600">Bulk delete</span>
+          <Button
+            variant="outline"
+            onClick={() => setSelectedIds((prev) => [...prev, ...deals.map((d) => d.id)])}
+          >
+            Select all for bulk delete
+          </Button>
         </Card>
       )}
 
@@ -414,15 +422,11 @@ export function DealsClient({
             required
           />
           <Select
+            options={companies.map((c) => ({ value: c.id, label: c.name }))}
             value={newCompanyId}
             onChange={(e) => setNewCompanyId(e.target.value)}
             className="w-full"
           >
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
           </Select>
           <Input
             value={newValue}

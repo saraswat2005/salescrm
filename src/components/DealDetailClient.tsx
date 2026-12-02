@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DealStage } from "@prisma/client";
@@ -140,12 +140,20 @@ export function DealDetailClient({
           </>
         )}
         {isClosed && isManager && (
-          <Button
-            variant="secondary"
-            onClick={() => callApi(`/api/deals/${deal.id}/reopen`, "POST", {}, "Deal reopened")}
-          >
-            Reopen
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => callApi(`/api/deals/${deal.id}/reopen`, "POST", {}, "Deal reopened")}
+            >
+              Reopen
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => callApi(`/api/deals/${deal.id}`, "DELETE", {}, "Deal deleted")}
+            >
+              Delete
+            </Button>
+          </>
         )}
         <Button variant="secondary" onClick={() => setEditOpen(!editOpen)}>
           Edit
@@ -193,12 +201,12 @@ export function DealDetailClient({
         <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-medium text-slate-700">Reassign Owner</span>
           <div className="flex items-center gap-2">
-            <Select value={reassignUserId} onChange={(e) => setReassignUserId(e.target.value)}>
-              {allUsers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
+            <Select
+              options={allUsers.map((u) => ({ value: u.id, label: u.name }))}
+              value={reassignUserId}
+              onChange={(e) => setReassignUserId(e.target.value)}
+              placeholder="All users"
+            >
             </Select>
             <Button
               variant="secondary"
@@ -252,12 +260,12 @@ export function DealDetailClient({
         </div>
         {canManageCollabs && allUsers.length > 0 && (
           <div className="flex items-center gap-2 pt-1">
-            <Select value={collabUserId} onChange={(e) => setCollabUserId(e.target.value)}>
-              {allUsers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
+            <Select
+              options={allUsers.map((u) => ({ value: u.id, label: u.name }))}
+              value={collabUserId}
+              onChange={(e) => setCollabUserId(e.target.value)}
+              placeholder="All users"
+            >
             </Select>
             <Button
               variant="secondary"

@@ -265,6 +265,26 @@ export async function removeCollaborator(
   });
 }
 
+export async function deleteDeal(user: SessionUser, id: string) {
+  const existing = await prisma.deal.findUnique({
+    where: { id },
+    include: { collaborators: { select: { userId: true } } },
+  });
+  if (!existing || !canEditDeal(user, existing)) {
+    throw new Error("Deal not found or access denied");
+  }
+
+  await prisma.deal.delete({ where: { id } });
+
+  await prisma.dealEvent.create({
+    data: {
+      dealId: id,
+      actorId: user.id,
+      eventType: "deleted",
+    },
+  });
+}
+
 export async function addNote(user: SessionUser, dealId: string, text: string) {
   const trimmed = text.trim();
   if (!trimmed) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { getDealById, updateDeal } from "@/services/deals";
+import { getDealById, deleteDeal, updateDeal } from "@/services/deals";
 
 export async function GET(
   _req: Request,
@@ -38,4 +38,16 @@ export async function PATCH(
       { status: 400 }
     );
   }
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await params;
+  await deleteDeal(user, id);
+  return NextResponse.json({ success: true });
 }

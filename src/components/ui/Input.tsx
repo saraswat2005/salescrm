@@ -216,10 +216,10 @@ export function Textarea({ label, error, helperText, className = "", id, ...prop
 
 export interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
-  description?: string;
+  description?: string | React.ReactNode;
 }
 
-export function Checkbox({ label, description, className = "", id, ...props }: CheckboxProps) {
+export function Checkbox({ label, description, className = "", id, children, ...props }: CheckboxProps) {
   const checkboxId = id || label.toLowerCase().replace(/\s+/g, "-");
 
   return (
@@ -247,6 +247,9 @@ export function Checkbox({ label, description, className = "", id, ...props }: C
         </label>
         {description && (
           <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+        )}
+        {children && (
+          <p className="mt-0.5 text-sm text-slate-500">{children}</p>
         )}
       </div>
     </div>

@@ -299,7 +299,7 @@ export default function SignupPage() {
                 variant="outline"
                 size="md"
                 fullWidth
-                onClick={() => {/* OAuth Google */}}
+                onClick={() => window.location.href = "/api/auth/google/initiate?redirectUri=" + window.location.origin + window.location.pathname}
                 disabled={loading}
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
@@ -328,7 +328,7 @@ export default function SignupPage() {
                 variant="outline"
                 size="md"
                 fullWidth
-                onClick={() => {/* OAuth GitHub */}}
+                onClick={() => window.location.href = "/api/auth/github/initiate?redirectUri=" + window.location.origin + window.location.pathname}
                 disabled={loading}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

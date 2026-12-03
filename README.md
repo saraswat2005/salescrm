@@ -1,5 +1,22 @@
 # Sales CRM
 
+## Demo Login Credentials
+
+**Live application:** https://sales-w7gk.onrender.com/login
+
+Use the following seeded demo accounts to sign in:
+
+| Role | Email | Password |
+|---|---|---|
+| **Sales Manager** | `manager@crm.local` | `password123` |
+| Sales Representative | `alice@crm.local` | `password123` |
+| Sales Representative | `bob@crm.local` | `password123` |
+| Sales Representative | `carol@crm.local` | `password123` |
+
+> These are demo credentials for evaluation. Do not use them for real accounts or leave them enabled on a public production deployment.
+
+---
+
 A role-based Sales Customer Relationship Management (CRM) application built to help sales teams manage companies, deals, pipeline activity, and performance from one place.
 
 The project is based on the **Assignment 14 — Sales CRM** take-home brief. It uses a Next.js application, Prisma ORM, and PostgreSQL.
@@ -99,16 +116,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Demo login credentials
 
-The following credentials are defined by the repository's Prisma seed script. They are for local/demo use only.
-
-| Role | Email | Password |
-|---|---|---|
-| Sales Manager | `manager@crm.local` | `password123` |
-| Sales Representative | `alice@crm.local` | `password123` |
-| Sales Representative | `bob@crm.local` | `password123` |
-| Sales Representative | `carol@crm.local` | `password123` |
-
-**Security:** These are predictable demo credentials. Change or disable them before exposing a deployment publicly. Do not reuse these passwords for real accounts.
+The demo credentials are listed at the top of this README and are defined by the repository's Prisma seed script. They are for evaluation/demo use only.
 
 ## Useful commands
 

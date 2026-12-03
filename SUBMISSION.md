@@ -1,9 +1,24 @@
 # Sales CRM — Take-Home Submission
 
+## Demo Login Credentials
+
+**Live application:** https://sales-w7gk.onrender.com/login
+
+| Role | Email | Password |
+|---|---|---|
+| **Sales Manager** | `manager@crm.local` | `password123` |
+| Sales Representative | `alice@crm.local` | `password123` |
+| Sales Representative | `bob@crm.local` | `password123` |
+| Sales Representative | `carol@crm.local` | `password123` |
+
+> Demo-only credentials for reviewer access. Do not use these credentials for real accounts.
+
+---
+
 ## Links
 
 - **GitHub repository:** https://github.com/saraswat2005/salescrm
-- **Live application:** Not deployed / URL to be added after deployment
+- **Live application:** https://sales-w7gk.onrender.com/login
 
 ## Project summary
 
@@ -13,7 +28,7 @@ The implementation uses Next.js, React, TypeScript, Prisma, and PostgreSQL.
 
 ## Demo credentials
 
-The following accounts are created by `prisma/seed.ts`. The seed script assigns `password123` to the demo accounts.
+The following accounts are created by `prisma/seed.ts`. The seed script assigns `password123` to the demo accounts. Credentials are also displayed at the top of this submission for quick reviewer access.
 
 | Role | Email | Password |
 |---|---|---|

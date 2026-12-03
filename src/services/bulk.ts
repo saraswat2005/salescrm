@@ -2,6 +2,7 @@ import { DealStage, Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { SessionUser } from "@/services/auth";
 import { STAGE_PROBABILITY, validateTransition } from "@/services/deal-transitions";
+import { deleteDeal } from "@/services/deals";
 import { visibleDealsWhere } from "@/services/permissions";
 
 export interface BulkItemResult {
@@ -21,17 +22,17 @@ export async function bulkReassignDeals(
 
   const targetUser = await prisma.user.findUnique({
     where: { id: newOwnerId },
-    select: { id: true },
+    select: { id: true, role: true },
   });
-  if (!targetUser) {
-    throw new Error("Target owner not found");
+  if (!targetUser || targetUser.role !== Role.rep) {
+    throw new Error("A deal must be assigned to a sales rep");
   }
 
   const results: BulkItemResult[] = [];
   for (const id of dealIds) {
     try {
-      const deal = await prisma.deal.findUnique({
-        where: { id },
+      const deal = await prisma.deal.findFirst({
+        where: { id, deletedAt: null },
         select: { id: true, ownerId: true },
       });
       if (!deal) {
@@ -88,8 +89,8 @@ export async function bulkAdvanceDeals(
   const results: BulkItemResult[] = [];
   for (const id of dealIds) {
     try {
-      const deal = await prisma.deal.findUnique({
-        where: { id },
+      const deal = await prisma.deal.findFirst({
+        where: { id, deletedAt: null },
         select: { id: true, stage: true, stageBeforeClose: true },
       });
       if (!deal) {
@@ -147,6 +148,30 @@ export async function bulkAdvanceDeals(
     }
   }
 
+  return results;
+}
+
+export async function bulkDeleteDeals(
+  user: SessionUser,
+  dealIds: string[]
+): Promise<BulkItemResult[]> {
+  if (user.role !== Role.manager) {
+    throw new Error("Only managers can perform bulk actions");
+  }
+
+  const results: BulkItemResult[] = [];
+  for (const id of dealIds) {
+    try {
+      await deleteDeal(user, id);
+      results.push({ id, ok: true });
+    } catch (err) {
+      results.push({
+        id,
+        ok: false,
+        reason: err instanceof Error ? err.message : "Delete failed",
+      });
+    }
+  }
   return results;
 }
 

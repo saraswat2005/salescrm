@@ -48,6 +48,13 @@ export async function DELETE(
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  await deleteDeal(user, id);
-  return NextResponse.json({ success: true });
+  try {
+    await deleteDeal(user, id);
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete deal" },
+      { status: 400 }
+    );
+  }
 }

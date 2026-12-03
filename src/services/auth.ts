@@ -11,10 +11,12 @@ export interface SessionUser {
 }
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REMEMBER_ME_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export async function login(
   email: string,
-  password: string
+  password: string,
+  rememberMe = false
 ): Promise<{ user: SessionUser; token: string; expiresAt: Date } | null> {
   const user = await prisma.user.findUnique({
     where: { email: email.trim().toLowerCase() },
@@ -25,7 +27,9 @@ export async function login(
   if (!valid) return null;
 
   const token = crypto.randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const expiresAt = new Date(
+    Date.now() + (rememberMe ? REMEMBER_ME_TTL_MS : SESSION_TTL_MS)
+  );
 
   await prisma.session.create({
     data: {

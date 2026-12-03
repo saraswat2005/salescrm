@@ -8,5 +8,11 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const data = await getDashboardData(user);
-  return <DashboardClient initialData={data} />;
+  return (
+    <DashboardClient
+      initialData={data}
+      userName={user.name}
+      userRole={user.role}
+    />
+  );
 }

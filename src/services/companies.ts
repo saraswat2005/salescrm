@@ -1,3 +1,4 @@
+import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { SessionUser } from "@/services/auth";
 import { visibleCompaniesWhere, visibleDealsWhere } from "@/services/permissions";
@@ -35,15 +36,31 @@ export async function getCompanyById(user: SessionUser, id: string) {
 }
 
 export async function createCompany(
-  _user: SessionUser,
-  data: { name: string; industry?: string | null; website?: string | null }
+  user: SessionUser,
+  data: {
+    name: string;
+    industry?: string | null;
+    website?: string | null;
+    ownerId?: string;
+  }
 ) {
   const name = data.name.trim();
   if (!name) throw new Error("Company name is required");
 
+  let ownerId = user.id;
+  if (user.role === Role.manager && data.ownerId) {
+    const owner = await prisma.user.findFirst({
+      where: { id: data.ownerId, role: Role.rep },
+      select: { id: true },
+    });
+    if (!owner) throw new Error("Company owner must be a sales rep");
+    ownerId = owner.id;
+  }
+
   return prisma.company.create({
     data: {
       name,
+      ownerId,
       industry: data.industry?.trim() || null,
       website: data.website?.trim() || null,
     },

@@ -1,19 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Colors - Professional Blue & Elegant Teal Premium Palette */
-  --color-primary-50: #EFF6FF;
-  --color-primary-100: #DBEAFE;
-  --color-primary-200: #BFDBFE;
-  --color-primary-300: #93C5FD;
-  --color-primary-400: #60A5FA;
-  --color-primary-500: #3B82F6;
-  --color-primary-600: #2563EB; /* main brand color */
-  --color-primary-700: #1D4ED8; /* primary hover */
-  --color-primary-800: #1E40AF;
-  --color-primary-900: #1E3A8A;
-  --color-primary-950: #172554;
+  /* Classic navy and warm-paper palette */
+  --color-primary-50: #eef2f6;
+  --color-primary-100: #dce5ee;
+  --color-primary-200: #bdcddd;
+  --color-primary-300: #91abc2;
+  --color-primary-400: #6588a6;
+  --color-primary-500: #456b8c;
+  --color-primary-600: #294d6b;
+  --color-primary-700: #203d56;
+  --color-primary-800: #192f43;
+  --color-primary-900: #122333;
+  --color-primary-950: #0b1722;
 
   /* Elegant Teal */
   --color-teal-50: #F0FDFB;
@@ -29,17 +28,39 @@
   --color-teal-950: #042F2E;
 
   /* Neutral colors - Soft White & Slate */
-  --color-neutral-50: #F8FAFC; /* Soft White - main background */
-  --color-neutral-100: #F1F5F9;
-  --color-neutral-200: #E2E8F0; /* borders */
-  --color-neutral-300: #CBD5E1;
-  --color-neutral-400: #94A3B8;
-  --color-neutral-500: #64748B; /* secondary text */
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1E293B; /* main text */
-  --color-neutral-900: #0F172A;
-  --color-neutral-950: #020617;
+  --color-neutral-50: #f7f6f2;
+  --color-neutral-100: #efede6;
+  --color-neutral-200: #e2dfd5;
+  --color-neutral-300: #d0ccbf;
+  --color-neutral-400: #a9a496;
+  --color-neutral-500: #777366;
+  --color-neutral-600: #5b584e;
+  --color-neutral-700: #403f39;
+  --color-neutral-800: #2b2e31;
+  --color-neutral-900: #1d2228;
+  --color-neutral-950: #101418;
+
+  --color-slate-50: #f7f6f2;
+  --color-slate-100: #efede6;
+  --color-slate-200: #e2dfd5;
+  --color-slate-300: #d0ccbf;
+  --color-slate-400: #a9a496;
+  --color-slate-500: #777366;
+  --color-slate-600: #5b584e;
+  --color-slate-700: #403f39;
+  --color-slate-800: #2b2e31;
+  --color-slate-900: #1d2228;
+  --color-indigo-50: #eef2f6;
+  --color-indigo-100: #dce5ee;
+  --color-indigo-200: #bdcddd;
+  --color-indigo-300: #91abc2;
+  --color-indigo-400: #6588a6;
+  --color-indigo-500: #456b8c;
+  --color-indigo-600: #294d6b;
+  --color-indigo-700: #203d56;
+  --color-indigo-800: #192f43;
+  --color-indigo-900: #122333;
+  --color-indigo-950: #0b1722;
 
   --color-success-50: #F0FDF4;
   --color-success-100: #DCFCE7;
@@ -78,7 +99,8 @@
   --color-info-700: #1D4ED8;
 
   /* Fonts */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Shadows - subtle professional */
@@ -92,9 +114,9 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.875rem;
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -104,17 +126,17 @@
 
 /* CSS Variables for theming */
 :root {
-  --color-bg-primary: #F8FAFC;
+  --color-bg-primary: #F7F6F2;
   --color-bg-secondary: #FFFFFF;
-  --color-bg-tertiary: #F1F5F9;
-  --color-text-primary: #1E293B;
-  --color-text-secondary: #64748B;
-  --color-text-tertiary: #94A3B8;
-  --color-border-primary: #E2E8F0;
-  --color-border-secondary: #CBD5E1;
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-light: #EFF6FF;
+  --color-bg-tertiary: #EFEEE8;
+  --color-text-primary: #2B2E31;
+  --color-text-secondary: #777366;
+  --color-text-tertiary: #A9A496;
+  --color-border-primary: #E2DFD5;
+  --color-border-secondary: #D0CCBF;
+  --color-primary: #294D6B;
+  --color-primary-hover: #203D56;
+  --color-primary-light: #EEF2F6;
   --color-teal: #0F766E;
   --color-teal-hover: #0D9488;
   --color-teal-light: #F0FDFB;
@@ -143,6 +165,12 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
 }
 
 body {

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/api";
 import { Card, StageBadge, Table } from "@/components/ui";
@@ -31,8 +32,16 @@ function getLast8CalendarWeeks(): string[] {
   return weeks;
 }
 
-export function DashboardClient({ initialData }: { initialData: DashboardData }) {
-  const { data } = useQuery<DashboardData>("/api/dashboard", {
+export function DashboardClient({
+  initialData,
+  userName,
+  userRole,
+}: {
+  initialData: DashboardData;
+  userName: string;
+  userRole: string;
+}) {
+  const { data, error } = useQuery<DashboardData>("/api/dashboard", {
     initialData,
     pollIntervalMs: 60_000,
   });
@@ -50,37 +59,72 @@ export function DashboardClient({ initialData }: { initialData: DashboardData })
   const maxWonCount = Math.max(1, ...weeks8.map((w) => w.count));
 
   return (
-    <main className="max-w-5xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Pipeline Dashboard</h1>
+    <main className="max-w-6xl mx-auto p-6 space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+            Sales ledger
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold text-slate-900">
+            Pipeline Overview
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {userRole === "manager"
+              ? "A team-wide view of active opportunities and results."
+              : `Welcome, ${userName}. This view includes deals you own or collaborate on.`}
+          </p>
+        </div>
+        <Link
+          href="/deals"
+          className="inline-flex items-center rounded-md border border-primary-700 bg-primary-700 px-4 py-2 text-sm font-medium text-white hover:bg-primary-800"
+        >
+          Review deals
+        </Link>
+      </header>
 
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {error && (
+        <div
+          className="border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          role="status"
+        >
+          Dashboard refresh failed. Showing the most recent available figures.
+        </div>
+      )}
+
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Card className="p-4">
           <p className="text-xs text-slate-500">Open Deals</p>
           <p className="text-2xl font-semibold mt-1">{d.openDealsCount}</p>
         </Card>
         <Card className="p-4">
+          <p className="text-xs text-slate-500">Open Pipeline</p>
+          <p className="text-sm sm:text-base font-mono font-semibold mt-1 text-slate-900">
+            {formatMoney(d.openPipeline)}
+          </p>
+        </Card>
+        <Card className="p-4">
           <p className="text-xs text-slate-500">Weighted Pipeline</p>
-          <p className="text-2xl font-mono font-semibold mt-1 text-indigo-600">
+          <p className="text-sm sm:text-base font-mono font-semibold mt-1 text-indigo-600">
             {formatMoney(d.weightedPipeline)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">Won This Month</p>
-          <p className="text-2xl font-semibold mt-1">
-            {d.wonThisMonth.count}{" "}
-            <span className="text-sm font-mono text-slate-500">
-              ({formatMoney(d.wonThisMonth.value)})
+          <div className="mt-1 flex items-baseline gap-2">
+            <p className="text-2xl font-semibold">{d.wonThisMonth.count}</p>
+            <span className="text-xs font-mono text-slate-500">
+              {formatMoney(d.wonThisMonth.value)}
             </span>
-          </p>
+          </div>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">Lost This Month</p>
-          <p className="text-2xl font-semibold mt-1">
-            {d.lostThisMonth.count}{" "}
-            <span className="text-sm font-mono text-slate-500">
-              ({formatMoney(d.lostThisMonth.value)})
+          <div className="mt-1 flex items-baseline gap-2">
+            <p className="text-2xl font-semibold">{d.lostThisMonth.count}</p>
+            <span className="text-xs font-mono text-slate-500">
+              {formatMoney(d.lostThisMonth.value)}
             </span>
-          </p>
+          </div>
         </Card>
       </section>
 
@@ -88,6 +132,22 @@ export function DashboardClient({ initialData }: { initialData: DashboardData })
         <Card className="p-5 space-y-3">
           <h2 className="font-medium text-slate-900">Open Deals by Stage</h2>
           <div className="space-y-3 text-sm">
+            {openStages.length === 0 && (
+              <div className="border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+                <p>No open deals are visible for this account yet.</p>
+                <p className="mt-1">
+                  Reps see deals they own or collaborate on. Start with a company and deal, or ask a deal owner to add you.
+                </p>
+                <div className="mt-3 flex gap-4">
+                  <Link href="/companies" className="font-medium text-primary-700 hover:underline">
+                    View companies
+                  </Link>
+                  <Link href="/deals" className="font-medium text-primary-700 hover:underline">
+                    View deals
+                  </Link>
+                </div>
+              </div>
+            )}
             {openStages.map((s) => {
               const widthPct = Math.round((s.count / maxStageCount) * 100);
               return (
@@ -113,17 +173,23 @@ export function DashboardClient({ initialData }: { initialData: DashboardData })
 
         <Card className="p-5 space-y-3">
           <h2 className="font-medium text-slate-900">By Owner</h2>
-          <Table headers={["Owner", "Open Deals", "Value"]}>
-            {d.byOwner.map((o) => (
-              <tr key={o.ownerId}>
-                <td className="px-4 py-2.5 text-slate-700">{o.ownerName}</td>
-                <td className="px-4 py-2.5 text-slate-600">{o.count}</td>
-                <td className="px-4 py-2.5 font-mono font-medium">
-                  {formatMoney(o.value)}
-                </td>
-              </tr>
-            ))}
-          </Table>
+          {d.byOwner.length === 0 ? (
+            <p className="border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+              Owner totals will appear when open deals are available.
+            </p>
+          ) : (
+            <Table headers={["Owner", "Open Deals", "Value"]}>
+              {d.byOwner.map((o) => (
+                <tr key={o.ownerId}>
+                  <td className="px-4 py-2.5 text-slate-700">{o.ownerName}</td>
+                  <td className="px-4 py-2.5 text-slate-600">{o.count}</td>
+                  <td className="px-4 py-2.5 font-mono font-medium">
+                    {formatMoney(o.value)}
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          )}
         </Card>
       </section>
 

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { bulkAdvanceDeals, bulkReassignDeals } from "@/services/bulk";
+import {
+  bulkAdvanceDeals,
+  bulkDeleteDeals,
+  bulkReassignDeals,
+} from "@/services/bulk";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -8,7 +12,9 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null);
   const action = body?.action;
-  const dealIds = Array.isArray(body?.dealIds) ? body.dealIds : [];
+  const dealIds = Array.isArray(body?.dealIds)
+    ? body.dealIds.filter((id: unknown): id is string => typeof id === "string")
+    : [];
 
   try {
     if (action === "reassign") {
@@ -21,6 +27,10 @@ export async function POST(req: Request) {
     }
     if (action === "advance") {
       const results = await bulkAdvanceDeals(user, dealIds);
+      return NextResponse.json({ results });
+    }
+    if (action === "delete") {
+      const results = await bulkDeleteDeals(user, dealIds);
       return NextResponse.json({ results });
     }
     return NextResponse.json({ error: "Invalid bulk action" }, { status: 400 });

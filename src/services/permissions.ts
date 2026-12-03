@@ -3,12 +3,17 @@ import { SessionUser } from "@/services/auth";
 
 export function visibleDealsWhere(user: SessionUser): Prisma.DealWhereInput {
   if (user.role === Role.manager) {
-    return {};
+    return { deletedAt: null };
   }
   return {
-    OR: [
-      { ownerId: user.id },
-      { collaborators: { some: { userId: user.id } } },
+    AND: [
+      { deletedAt: null },
+      {
+        OR: [
+          { ownerId: user.id },
+          { collaborators: { some: { userId: user.id } } },
+        ],
+      },
     ],
   };
 }
@@ -18,9 +23,10 @@ export function visibleCompaniesWhere(user: SessionUser): Prisma.CompanyWhereInp
     return {};
   }
   return {
-    deals: {
-      some: visibleDealsWhere(user),
-    },
+    OR: [
+      { ownerId: user.id },
+      { deals: { some: visibleDealsWhere(user) } },
+    ],
   };
 }
 

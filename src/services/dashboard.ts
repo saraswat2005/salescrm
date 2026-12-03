@@ -91,6 +91,7 @@ export async function getDashboardData(user: SessionUser) {
            COALESCE(SUM(d.value), 0) AS total_value
     FROM deals d
     WHERE d.stage = 'won'
+      AND d.deleted_at IS NULL
       AND d.updated_at >= ${eightWeeksAgo}
       AND ${visibilitySql}
     GROUP BY week

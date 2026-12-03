@@ -140,8 +140,8 @@ export async function updateDeal(
     expectedCloseDate?: string | null;
   }
 ) {
-  const existing = await prisma.deal.findUnique({
-    where: { id },
+  const existing = await prisma.deal.findFirst({
+    where: { id, deletedAt: null },
     include: { collaborators: { select: { userId: true } } },
   });
   if (!existing || !canEditDeal(user, existing)) {
@@ -173,8 +173,8 @@ export async function changeDealStage(
   toStage: DealStage,
   reason?: string | null
 ) {
-  const existing = await prisma.deal.findUnique({
-    where: { id: dealId },
+  const existing = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
     include: { collaborators: { select: { userId: true } } },
   });
   if (!existing || !canEditDeal(user, existing)) {
@@ -221,8 +221,8 @@ export async function reopenDeal(
   dealId: string,
   reason?: string | null
 ) {
-  const existing = await prisma.deal.findUnique({
-    where: { id: dealId },
+  const existing = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
     include: { collaborators: { select: { userId: true } } },
   });
   if (!existing || !canEditDeal(user, existing)) {
@@ -238,7 +238,9 @@ export async function addCollaborator(
   dealId: string,
   targetUserId: string
 ) {
-  const deal = await prisma.deal.findUnique({ where: { id: dealId } });
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
+  });
   if (!deal || !canManageCollaborators(user, deal)) {
     throw new Error("Only a manager or deal owner can manage collaborators");
   }
@@ -255,7 +257,9 @@ export async function removeCollaborator(
   dealId: string,
   targetUserId: string
 ) {
-  const deal = await prisma.deal.findUnique({ where: { id: dealId } });
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
+  });
   if (!deal || !canManageCollaborators(user, deal)) {
     throw new Error("Only a manager or deal owner can manage collaborators");
   }
@@ -266,22 +270,27 @@ export async function removeCollaborator(
 }
 
 export async function deleteDeal(user: SessionUser, id: string) {
-  const existing = await prisma.deal.findUnique({
-    where: { id },
+  const existing = await prisma.deal.findFirst({
+    where: { id, deletedAt: null },
     include: { collaborators: { select: { userId: true } } },
   });
   if (!existing || !canEditDeal(user, existing)) {
     throw new Error("Deal not found or access denied");
   }
 
-  await prisma.deal.delete({ where: { id } });
-
-  await prisma.dealEvent.create({
-    data: {
-      dealId: id,
-      actorId: user.id,
-      eventType: "deleted",
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.dealEvent.create({
+      data: {
+        dealId: id,
+        actorId: user.id,
+        eventType: "deleted",
+        fromStage: existing.stage,
+      },
+    });
+    await tx.deal.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
   });
 }
 
@@ -294,8 +303,8 @@ export async function addNote(user: SessionUser, dealId: string, text: string) {
     throw new Error("Note text cannot exceed 2000 characters");
   }
 
-  const deal = await prisma.deal.findUnique({
-    where: { id: dealId },
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
     include: { collaborators: { select: { userId: true } } },
   });
   if (!deal || !canEditDeal(user, deal)) {

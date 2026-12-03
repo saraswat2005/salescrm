@@ -22,6 +22,7 @@ export async function POST(req: Request) {
       name: body?.name ?? "",
       industry: body?.industry,
       website: body?.website,
+      ownerId: typeof body?.ownerId === "string" ? body.ownerId : undefined,
     });
     return NextResponse.json({ company }, { status: 201 });
   } catch (err) {

@@ -6,6 +6,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email : "";
   const password = typeof body?.password === "string" ? body.password : "";
+  const rememberMe = body?.rememberMe === true;
 
   if (!email || !password) {
     return NextResponse.json(
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await login(email, password);
+    const result = await login(email, password, rememberMe);
     if (!result) {
       return NextResponse.json(
         { error: "Invalid email or password" },

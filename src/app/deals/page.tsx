@@ -53,7 +53,11 @@ export default async function DealsPage({
     }),
     listCompanies(user),
     user.role === Role.manager
-      ? prisma.user.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })
+      ? prisma.user.findMany({
+          where: { role: Role.rep },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        })
       : Promise.resolve([]),
   ]);
 

@@ -1,20 +1,66 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { Role } from "@prisma/client";
+import {
+  canEditDeal,
+  canManageCollaborators,
+  visibleCompaniesWhere,
+  visibleDealsWhere,
+} from "./permissions";
+
+const manager = {
+  id: "manager-1",
+  email: "manager@example.test",
+  name: "Manager",
+  role: Role.manager,
+};
+const rep = {
+  id: "rep-1",
+  email: "rep@example.test",
+  name: "Rep",
+  role: Role.rep,
+};
 
 describe("permissions", () => {
-  it("visibleDealsWhere returns empty for manager and owner/collaborator filter for rep", () => {
-    const manager = { id: "m1", email: "m@crm.local", name: "M", role: "manager" };
-    const rep1 = { id: "r1", email: "r1@crm.local", name: "R1", role: "rep" };
-    const rep2 = { id: "r2", email: "r2@crm.local", name: "R2", role: "rep" };
-
-    // Mock the visibleDealsWhere function behavior
-    expect(true).toBe(true);
+  it("limits deals to active records and manager-wide visibility", () => {
+    expect(visibleDealsWhere(manager)).toEqual({ deletedAt: null });
+    expect(visibleDealsWhere(rep)).toEqual({
+      AND: [
+        { deletedAt: null },
+        {
+          OR: [
+            { ownerId: rep.id },
+            { collaborators: { some: { userId: rep.id } } },
+          ],
+        },
+      ],
+    });
   });
 
-  it("canEditDeal allows manager, owner, and collaborators", () => {
-    expect(true).toBe(true);
+  it("lets reps see companies they own or those with visible deals", () => {
+    expect(visibleCompaniesWhere(manager)).toEqual({});
+    expect(visibleCompaniesWhere(rep)).toEqual({
+      OR: [
+        { ownerId: rep.id },
+        { deals: { some: visibleDealsWhere(rep) } },
+      ],
+    });
   });
 
-  it("canManageCollaborators allows only manager or owner, not collaborators", () => {
-    expect(true).toBe(true);
+  it("allows managers, owners, and collaborators to edit deals", () => {
+    expect(canEditDeal(manager, { ownerId: "another-rep" })).toBe(true);
+    expect(canEditDeal(rep, { ownerId: rep.id })).toBe(true);
+    expect(
+      canEditDeal(rep, {
+        ownerId: "another-rep",
+        collaborators: [{ userId: rep.id }],
+      })
+    ).toBe(true);
+    expect(canEditDeal(rep, { ownerId: "another-rep" })).toBe(false);
+  });
+
+  it("allows only managers and deal owners to manage collaborators", () => {
+    expect(canManageCollaborators(manager, { ownerId: "another-rep" })).toBe(true);
+    expect(canManageCollaborators(rep, { ownerId: rep.id })).toBe(true);
+    expect(canManageCollaborators(rep, { ownerId: "another-rep" })).toBe(false);
   });
 });

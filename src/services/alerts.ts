@@ -46,8 +46,8 @@ export async function getOverdueAlertCount(user: SessionUser): Promise<number> {
 }
 
 export async function dismissOverdueAlert(user: SessionUser, dealId: string) {
-  const deal = await prisma.deal.findUnique({
-    where: { id: dealId },
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, deletedAt: null },
     select: { id: true, ownerId: true, expectedCloseDate: true },
   });
   if (!deal || deal.ownerId !== user.id) {

@@ -1,7 +1,12 @@
 import { DealStage } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { createDeal, listDeals, deleteDeal, changeDealStage } from "@/services/deals";
+import { createDeal, listDeals } from "@/services/deals";
+import {
+  bulkAdvanceDeals,
+  bulkDeleteDeals,
+  bulkReassignDeals,
+} from "@/services/bulk";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -64,30 +69,24 @@ export async function PUT(req: Request) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json().catch(() => null);
-  const { action, dealIds, newOwnerId } = body ?? {};
+  const { action, newOwnerId } = body ?? {};
+  const dealIds = Array.isArray(body?.dealIds)
+    ? body.dealIds.filter((id: unknown): id is string => typeof id === "string")
+    : [];
 
   try {
     if (action === "delete") {
-      await Promise.all(dealIds.map((id: string) => deleteDeal(user, id)));
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ results: await bulkDeleteDeals(user, dealIds) });
     }
 
     if (action === "reassign" && newOwnerId) {
-      await Promise.all(
-        dealIds.map(
-          (id: string) => changeDealStage(user, id, DealStage.negotiation, "Bulk reassigned")
-        )
-      );
-      return NextResponse.json({ success: true });
+      return NextResponse.json({
+        results: await bulkReassignDeals(user, dealIds, newOwnerId),
+      });
     }
 
     if (action === "advance") {
-      await Promise.all(
-        dealIds.map(
-          (id: string) => changeDealStage(user, id, DealStage.negotiation, "Bulk advanced")
-        )
-      );
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ results: await bulkAdvanceDeals(user, dealIds) });
     }
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });

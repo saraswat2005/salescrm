@@ -19,6 +19,7 @@ model User {
   dealEvents          DealEvent[]
   ownedDeals          Deal[]               @relation("DealOwner")
   passwordResetTokens PasswordResetToken[]
+  ownedCompanies      Company[]           @relation("CompanyOwner")
   sessions            Session[]
 
   @@map("users")
@@ -41,11 +42,14 @@ model Company {
   name       String
   industry   String?
   website    String?
+  ownerId    String?   @map("owner_id")
   archivedAt DateTime? @map("archived_at")
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @updatedAt @map("updated_at")
   deals      Deal[]
+  owner      User?     @relation("CompanyOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
+  @@index([ownerId])
   @@map("companies")
 }
 
@@ -61,6 +65,7 @@ model Deal {
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
   closed_at         DateTime?
+  deletedAt         DateTime?          @map("deleted_at")
   alertDismissals   AlertDismissal[]
   collaborators     DealCollaborator[]
   events            DealEvent[]

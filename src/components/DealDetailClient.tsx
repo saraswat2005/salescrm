@@ -149,9 +149,17 @@ export function DealDetailClient({
             </Button>
             <Button
               variant="danger"
-              onClick={() => callApi(`/api/deals/${deal.id}`, "DELETE", {}, "Deal deleted")}
+              onClick={async () => {
+                const deleted = await callApi(
+                  `/api/deals/${deal.id}`,
+                  "DELETE",
+                  {},
+                  "Deal archived"
+                );
+                if (deleted) router.push("/deals");
+              }}
             >
-              Delete
+              Archive deal
             </Button>
           </>
         )}

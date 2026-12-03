@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Card, EmptyState, Input, Modal, Toast } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input, Modal, Select, Toast } from "@/components/ui";
 
 interface CompanyRow {
   id: string;
   name: string;
   industry: string | null;
   website: string | null;
+  ownerId?: string | null;
   archivedAt: string | null;
 }
 
@@ -17,10 +18,12 @@ export function CompaniesClient({
   companies,
   includeArchived,
   isManager,
+  users,
 }: {
   companies: CompanyRow[];
   includeArchived: boolean;
   isManager: boolean;
+  users: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -28,6 +31,7 @@ export function CompaniesClient({
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
   const [website, setWebsite] = useState("");
+  const [ownerId, setOwnerId] = useState(users[0]?.id ?? "");
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(
     null
   );
@@ -41,7 +45,12 @@ export function CompaniesClient({
     const res = await fetch("/api/companies", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, industry, website }),
+      body: JSON.stringify({
+        name,
+        industry,
+        website,
+        ...(isManager && ownerId ? { ownerId } : {}),
+      }),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) {
@@ -96,6 +105,14 @@ export function CompaniesClient({
           <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
           <Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Industry" />
           <Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="Website" />
+          {isManager && users.length > 0 && (
+            <Select
+              options={users.map((user) => ({ value: user.id, label: user.name }))}
+              value={ownerId}
+              onChange={(e) => setOwnerId(e.target.value)}
+              placeholder="Company owner"
+            />
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setShowCreate(false)}>
               Cancel
